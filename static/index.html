@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBase Support</title>
+<style>body{font:16px/1.5 system-ui;max-width:720px;margin:auto;padding:16px;background:#f3f7f6;color:#10302b}h1{color:#0b6b5b}
+.m{background:#fff;border-radius:10px;padding:12px;margin:8px 0;white-space:pre-wrap}.u{background:#0b6b5b;color:#fff;margin-left:20%}
+form{display:flex;gap:8px}input{flex:1;padding:12px}button{padding:10px 16px}details{font-size:14px;margin-top:8px}</style>
+<h1>FinBase Support</h1><p>Ask about deposits, UPI, cards, savings, loans or KYC. <button id="reset">New chat</button></p>
+<div id="log"></div><form><input id="q" placeholder="What is the loan foreclosure charge?" required minlength="2" maxlength="500"><button>Ask</button></form>
+<script>
+let history=[];const $=s=>document.querySelector(s);
+function add(tag,text,cls,parent=$('#log')){const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e}
+$('form').onsubmit=async ev=>{ev.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').value='';add('div',q,'m u');
+const box=add('div','Searching the policies…','m'),btn=$('form button');btn.disabled=true;
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history})});
+const d=await r.json();if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Check your question and try again.');
+box.textContent=d.answer;history.push(q);
+for(const s of d.sources){const x=add('details','','',box);add('summary',`[${s.id}] ${s.source}, ${s.section}, page ${s.page}`,'',x);add('div',s.text,'',x)}}
+catch(e){box.textContent=e.message}btn.disabled=false};
+$('#reset').onclick=()=>{history=[];$('#log').textContent=''};
+</script>
